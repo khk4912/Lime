@@ -14,7 +14,7 @@ type SeekDirection = 'left' | 'right' | null
 const SEEK_SECONDS = 5
 const EDGE_GUARD = 0.3
 
-function findCurrentRange (target: PlaybackTarget): BufferedRange | null {
+function findCurrentRange(target: PlaybackTarget): BufferedRange | null {
   if (target.kind === 'ivs') {
     return target.player.getBuffered()
   }
@@ -34,7 +34,7 @@ function findCurrentRange (target: PlaybackTarget): BufferedRange | null {
   return null
 }
 
-function getCurrentPosition (target: PlaybackTarget): number {
+function getCurrentPosition(target: PlaybackTarget): number {
   if (target.kind === 'ivs') {
     return target.player.getPosition()
   }
@@ -42,7 +42,7 @@ function getCurrentPosition (target: PlaybackTarget): number {
   return target.video.currentTime
 }
 
-function setCurrentPosition (target: PlaybackTarget, nextPosition: number): void {
+function setCurrentPosition(target: PlaybackTarget, nextPosition: number): void {
   if (target.kind === 'ivs') {
     target.player.seekTo(nextPosition)
     return
@@ -51,7 +51,7 @@ function setCurrentPosition (target: PlaybackTarget, nextPosition: number): void
   target.video.currentTime = nextPosition
 }
 
-function seekLeft (target: PlaybackTarget): void {
+function seekLeft(target: PlaybackTarget): void {
   const range = findCurrentRange(target)
   if (range === null) return
 
@@ -59,7 +59,7 @@ function seekLeft (target: PlaybackTarget): void {
   setCurrentPosition(target, next)
 }
 
-function seekRight (target: PlaybackTarget): void {
+function seekRight(target: PlaybackTarget): void {
   const range = findCurrentRange(target)
   if (range === null) return
 
@@ -67,7 +67,7 @@ function seekRight (target: PlaybackTarget): void {
   setCurrentPosition(target, next)
 }
 
-export function Seeker () {
+export function Seeker() {
   const playbackTarget = usePlaybackTarget()
   const hideTimeoutRef = useRef<number | null>(null)
 
@@ -122,7 +122,7 @@ export function Seeker () {
   )
 }
 
-function SeekLeftOverlay ({ active }: { active: boolean }) {
+function SeekLeftOverlay({ active }: { active: boolean }) {
   return (
     <div className={`${style.seekLeft} ${style.seekOverlay} ${active ? style.seekActive : ''}`}>
       <div>
@@ -133,7 +133,7 @@ function SeekLeftOverlay ({ active }: { active: boolean }) {
   )
 }
 
-function SeekRightOverlay ({ active }: { active: boolean }) {
+function SeekRightOverlay({ active }: { active: boolean }) {
   return (
     <div className={`${style.seekRight} ${style.seekOverlay} ${active ? style.seekActive : ''}`}>
       <div>
@@ -144,7 +144,7 @@ function SeekRightOverlay ({ active }: { active: boolean }) {
   )
 }
 
-function SeekContainer ({ children }: { children: React.ReactNode }) {
+function SeekContainer({ children }: { children: React.ReactNode }) {
   const portal = usePortal({
     id: 'lime-seek-portal',
     targetSelector: 'video.vjs-tech',
@@ -158,8 +158,8 @@ function SeekContainer ({ children }: { children: React.ReactNode }) {
       display: 'flex',
       justifyContent: 'space-between',
       width: '100%',
-      gap: '30%'
-    }
+      gap: '30%',
+    },
   })
 
   return portal && ReactDOM.createPortal(children, portal)

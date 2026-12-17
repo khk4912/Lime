@@ -1,4 +1,4 @@
-export function useElementTarget (selector: string) {
+export function useElementTarget(selector: string) {
   const [target, setTarget] = useState<Element | undefined>(undefined)
   useEffect(() => {
     if (target !== undefined) {
@@ -24,7 +24,7 @@ export function useElementTarget (selector: string) {
 }
 
 export const waitForElement = async (querySelector: string): Promise<Element> => {
-  return await new Promise((resolve) => {
+  return await new Promise(resolve => {
     const interval = setInterval(() => {
       const element = document.querySelector(querySelector)
       if (element !== null) {
@@ -43,11 +43,15 @@ interface UsePortalProps {
   style?: React.CSSProperties
 }
 
-export function usePortal ({ targetSelector, id, position = 'after', style }: UsePortalProps) {
+export function usePortal({ targetSelector, id, position = 'after', style }: UsePortalProps) {
   const [div] = useState(() => {
     const d = document.createElement('div')
-    if (id) { d.id = id }
-    if (style) { Object.assign(d.style, style) }
+    if (id) {
+      d.id = id
+    }
+    if (style) {
+      Object.assign(d.style, style)
+    }
 
     return d
   })
@@ -63,7 +67,7 @@ export function usePortal ({ targetSelector, id, position = 'after', style }: Us
       before: 'beforebegin',
       prepend: 'afterbegin',
       append: 'beforeend',
-      after: 'afterend'
+      after: 'afterend',
     }
 
     const insertPosition = positionMap[position]

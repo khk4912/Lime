@@ -1,11 +1,10 @@
-import { RenderUIs } from './render_buttons'
-
 const contentScript = defineContentScript({
   matches: ['https://ci.me/*'],
   allFrames: true,
-  main (ctx) {
+  async main() {
+    const { RenderUIs } = await import('./render_buttons')
     RenderUIs()
-  }
+  },
 })
 
 export default contentScript

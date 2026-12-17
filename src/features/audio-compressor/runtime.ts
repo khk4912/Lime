@@ -12,7 +12,7 @@ const listeners = new Set<() => void>()
 
 let snapshot: CompressorSnapshot = {
   hasVideo: false,
-  isActive: false
+  isActive: false,
 }
 
 let targetVideo: HTMLVideoElement | null = null
@@ -22,21 +22,21 @@ let compressor: DynamicsCompressorNode | null = null
 let isActive = false
 let details: CompressorDetails = LIME_DEFAULT_OPTIONS.compressorDetails
 
-function publish () {
+function publish() {
   snapshot = {
     hasVideo: targetVideo !== null,
-    isActive
+    isActive,
   }
 
-  listeners.forEach((listener) => listener())
+  listeners.forEach(listener => listener())
 }
 
-function ensureContext (): AudioContext {
+function ensureContext(): AudioContext {
   audioContext ??= new AudioContext()
   return audioContext
 }
 
-function getSource (video: HTMLVideoElement): MediaElementAudioSourceNode {
+function getSource(video: HTMLVideoElement): MediaElementAudioSourceNode {
   const cached = sourceByVideo.get(video)
 
   if (cached !== undefined) {
@@ -48,12 +48,12 @@ function getSource (video: HTMLVideoElement): MediaElementAudioSourceNode {
   return nextSource
 }
 
-function ensureCompressor (): DynamicsCompressorNode {
+function ensureCompressor(): DynamicsCompressorNode {
   compressor ??= ensureContext().createDynamicsCompressor()
   return compressor
 }
 
-function applyDetails () {
+function applyDetails() {
   if (compressor === null) {
     return
   }
@@ -65,12 +65,12 @@ function applyDetails () {
   compressor.release.value = details.release / 1000
 }
 
-function disconnectGraph () {
+function disconnectGraph() {
   source?.disconnect()
   compressor?.disconnect()
 }
 
-async function ensureGraph () {
+async function ensureGraph() {
   if (targetVideo === null) {
     source = null
     return
@@ -89,7 +89,7 @@ async function ensureGraph () {
   }
 }
 
-function reconnectGraph () {
+function reconnectGraph() {
   if (source === null || audioContext === null) {
     return
   }
@@ -108,7 +108,7 @@ function reconnectGraph () {
 }
 
 export const audioCompressorRuntime = {
-  subscribe (listener: () => void) {
+  subscribe(listener: () => void) {
     listeners.add(listener)
 
     return () => {
@@ -116,11 +116,11 @@ export const audioCompressorRuntime = {
     }
   },
 
-  getSnapshot () {
+  getSnapshot() {
     return snapshot
   },
 
-  async attach (video: HTMLVideoElement | null) {
+  async attach(video: HTMLVideoElement | null) {
     if (video === null) {
       disconnectGraph()
 
@@ -146,13 +146,13 @@ export const audioCompressorRuntime = {
     publish()
   },
 
-  setDetails (nextDetails: CompressorDetails) {
+  setDetails(nextDetails: CompressorDetails) {
     details = nextDetails
     applyDetails()
     publish()
   },
 
-  async setActive (nextIsActive: boolean) {
+  async setActive(nextIsActive: boolean) {
     isActive = nextIsActive
 
     if (nextIsActive) {
@@ -163,9 +163,9 @@ export const audioCompressorRuntime = {
     publish()
   },
 
-  forceDisable () {
+  forceDisable() {
     isActive = false
     reconnectGraph()
     publish()
-  }
+  },
 }

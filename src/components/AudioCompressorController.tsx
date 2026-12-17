@@ -4,7 +4,7 @@ import { usePlaybackTarget } from '@/hooks/playback'
 import { useOptions } from '@/providers/useOptions'
 import { audioCompressorRuntime } from '@/features/audio-compressor/runtime'
 
-export function AudioCompressorController () {
+export function AudioCompressorController() {
   const playbackTarget = usePlaybackTarget()
   const { options } = useOptions()
 

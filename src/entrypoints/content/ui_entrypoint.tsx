@@ -3,7 +3,7 @@ import { PlayerButtonRenderer } from '@/components/PlayerButtonRenderer'
 import { SeekerRenderer } from '@/components/SeekerRenderer'
 import { OptionProvider } from '@/providers/OptionProvider'
 
-export function RenderButtons () {
+export function RenderButtons() {
   let div = document.createElement('div')
   div.id = 'lime-buttons'
 
@@ -17,7 +17,7 @@ export function RenderButtons () {
     div
   )
 
-  window.navigation?.addEventListener('navigate', (event) => {
+  window.navigation?.addEventListener('navigate', event => {
     if (event.downloadRequest !== null) {
       return
     }

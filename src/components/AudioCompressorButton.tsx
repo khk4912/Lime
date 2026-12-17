@@ -9,16 +9,16 @@ import EQIcon from '@/assets/eq.svg?react'
 
 const ActivatedColor = '#71ff34'
 
-function AudioCompressorButton () {
+function AudioCompressorButton() {
   const { hasVideo, isActive } = useSyncExternalStore(
-    (listener) => audioCompressorRuntime.subscribe(listener),
+    listener => audioCompressorRuntime.subscribe(listener),
     () => audioCompressorRuntime.getSnapshot()
   )
 
   return (
     <CustomVJSButton
-      className='lime-audio-compressor-button'
-      title='오디오 컴프레서 활성화'
+      className="lime-audio-compressor-button"
+      title="오디오 컴프레서 활성화"
       onClick={() => {
         void audioCompressorRuntime.setActive(!isActive)
       }}
@@ -26,7 +26,7 @@ function AudioCompressorButton () {
       <EQIcon
         style={{
           padding: '3px',
-          opacity: hasVideo ? 1 : 0.5
+          opacity: hasVideo ? 1 : 0.5,
         }}
         fill={isActive ? ActivatedColor : 'white'}
       />
@@ -34,7 +34,7 @@ function AudioCompressorButton () {
   )
 }
 
-function AudioCompressorContainer ({ children }: { children: React.ReactNode }) {
+function AudioCompressorContainer({ children }: { children: React.ReactNode }) {
   const portal = usePortal({
     id: 'lime-audio-compressor',
     targetSelector: 'button.vjs-play-control',
@@ -44,7 +44,7 @@ function AudioCompressorContainer ({ children }: { children: React.ReactNode }) 
   return portal && ReactDOM.createPortal(children, portal)
 }
 
-export function AudioCompressorRenderer () {
+export function AudioCompressorRenderer() {
   return (
     <AudioCompressorContainer>
       <AudioCompressorButton />

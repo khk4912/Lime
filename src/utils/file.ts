@@ -18,9 +18,9 @@ export const sanitizeFileName = (name: string): string => {
   const MAX_LEN = 250
 
   if (sanitized.length > MAX_LEN) {
-    const match = sanitized.match(/(\.[^.]*)$/)
+    const match = sanitized.match(/\.[^.]*$/)
     if (match && match.index !== undefined && match.index > 0) {
-      const ext = match[1]
+      const ext = match[0]
       const base = sanitized.slice(0, MAX_LEN - ext.length)
       sanitized = base + ext
     } else {

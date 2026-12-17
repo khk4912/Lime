@@ -48,19 +48,19 @@ declare global {
 
 export type PlaybackTarget =
   | {
-    kind: 'ivs'
-    video: HTMLVideoElement
-    player: IvsPlayerLike
-  }
+      kind: 'ivs'
+      video: HTMLVideoElement
+      player: IvsPlayerLike
+    }
   | {
-    kind: 'html'
-    video: HTMLVideoElement
-  }
+      kind: 'html'
+      video: HTMLVideoElement
+    }
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null
 
-export function resolvePlaybackTarget (video: HTMLVideoElement): PlaybackTarget {
+export function resolvePlaybackTarget(video: HTMLVideoElement): PlaybackTarget {
   const root = video.closest('[data-rune="VideoPlayerView"]')
   const rune = window.__rune__
 
@@ -72,15 +72,13 @@ export function resolvePlaybackTarget (video: HTMLVideoElement): PlaybackTarget 
       const player = maybeView.player
 
       if (player !== undefined) {
-        const ivs =
-          player.getIVSPlayer?.() ??
-          player.tech?.(true)?.getIVSPlayer?.()
+        const ivs = player.getIVSPlayer?.() ?? player.tech?.(true)?.getIVSPlayer?.()
 
         if (ivs !== undefined) {
           return {
             kind: 'ivs',
             video,
-            player: ivs
+            player: ivs,
           }
         }
       }
@@ -89,13 +87,11 @@ export function resolvePlaybackTarget (video: HTMLVideoElement): PlaybackTarget 
 
   return {
     kind: 'html',
-    video
+    video,
   }
 }
 
-export function usePlaybackTarget (selector = 'video.vjs-tech'): PlaybackTarget | null {
+export function usePlaybackTarget(selector = 'video.vjs-tech'): PlaybackTarget | null {
   const videoElement = useElementTarget(selector)
-  return videoElement instanceof HTMLVideoElement
-    ? resolvePlaybackTarget(videoElement)
-    : null
+  return videoElement instanceof HTMLVideoElement ? resolvePlaybackTarget(videoElement) : null
 }

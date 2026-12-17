@@ -7,7 +7,7 @@ const isLive = () => {
   return window.location.pathname.endsWith('/live')
 }
 
-export function SeekerRenderer () {
+export function SeekerRenderer() {
   const { options, isLoading } = useOptions()
   const [targetFound, setTargetFound] = useState(false)
 
@@ -29,7 +29,5 @@ export function SeekerRenderer () {
     return null
   }
 
-  return (
-    targetFound && isLive() && <Seeker />
-  )
+  return targetFound && isLive() && <Seeker />
 }

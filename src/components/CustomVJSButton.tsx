@@ -17,7 +17,7 @@ type CustomVJSButtonProps = {
   children?: React.ReactNode
   onClick?: () => void
 }
-export function CustomVJSButton ({ className, title, children, onClick }: CustomVJSButtonProps) {
+export function CustomVJSButton({ className, title, children, onClick }: CustomVJSButtonProps) {
   return (
     <button
       className={`vjs-control vjs-button ${styles.limeCustomVjsButton} ${className ?? ''} `}

@@ -3,25 +3,21 @@ import { useShortcut } from '@/hooks/key'
 
 import PIPIcon from '@/assets/pip.svg?react'
 
-export function PIPButton () {
+export function PIPButton() {
   const onClick = () => {
-    makeVideoPIP().catch(() => { })
+    makeVideoPIP().catch(() => {})
   }
 
   useShortcut('P', onClick)
 
   return (
-    <CustomVJSButton
-      className='lime-pip-button'
-      title='PIP 모드 토글 (P)'
-      onClick={onClick}
-    >
+    <CustomVJSButton className="lime-pip-button" title="PIP 모드 토글 (P)" onClick={onClick}>
       <PIPIcon style={{ padding: '3px' }} />
     </CustomVJSButton>
   )
 }
 
-async function makeVideoPIP (): Promise<void> {
+async function makeVideoPIP(): Promise<void> {
   const video = document.querySelector('video.vjs-tech')
 
   if (video === null || !(video instanceof HTMLVideoElement)) {

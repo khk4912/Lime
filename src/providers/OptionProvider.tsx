@@ -1,10 +1,5 @@
 import { storage } from '#imports'
-import {
-  useEffect,
-  useRef,
-  useState,
-  type PropsWithChildren,
-} from 'react'
+import { useEffect, useRef, useState, type PropsWithChildren } from 'react'
 import {
   getOptions,
   mergeOptions,
@@ -15,7 +10,7 @@ import {
 } from '@/utils/options'
 import { OptionContext, type OptionContextValue } from './OptionContext'
 
-export function OptionProvider ({ children }: PropsWithChildren) {
+export function OptionProvider({ children }: PropsWithChildren) {
   const [options, setOptionState] = useState<LimeOptions>(LIME_DEFAULT_OPTIONS)
   const [isLoading, setIsLoading] = useState(true)
   const optionsRef = useRef(options)
@@ -26,7 +21,7 @@ export function OptionProvider ({ children }: PropsWithChildren) {
 
   useEffect(() => {
     let isMounted = true
-    const unwatch = storage.watch<Partial<LimeOptions>>(OPTIONS_STORAGE_KEY, (newValue) => {
+    const unwatch = storage.watch<Partial<LimeOptions>>(OPTIONS_STORAGE_KEY, newValue => {
       if (!isMounted) {
         return
       }
@@ -35,7 +30,7 @@ export function OptionProvider ({ children }: PropsWithChildren) {
       setIsLoading(false)
     })
 
-    void getOptions().then((loadedOptions) => {
+    void getOptions().then(loadedOptions => {
       if (!isMounted) {
         return
       }
@@ -61,9 +56,5 @@ export function OptionProvider ({ children }: PropsWithChildren) {
     await setOptions(nextOptions)
   }
 
-  return (
-    <OptionContext value={{ options, isLoading, updateOption }}>
-      {children}
-    </OptionContext>
-  )
+  return <OptionContext value={{ options, isLoading, updateOption }}>{children}</OptionContext>
 }

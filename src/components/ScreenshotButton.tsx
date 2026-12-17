@@ -4,7 +4,7 @@ import ScreenshotIcon from '@/assets/screenshot.svg?react'
 import { sanitizeFileName, ymdhms } from '@/utils/file'
 import { useShortcut } from '@/hooks/key'
 
-export function ScreenshotButton () {
+export function ScreenshotButton() {
   const onClick = () => {
     downloadVideoScreenshot()
   }
@@ -12,21 +12,19 @@ export function ScreenshotButton () {
   useShortcut('S', onClick)
 
   return (
-    <CustomVJSButton
-      className='lime-screenshot-button'
-      title='스크린샷 (S)'
-      onClick={onClick}
-    >
+    <CustomVJSButton className="lime-screenshot-button" title="스크린샷 (S)" onClick={onClick}>
       <ScreenshotIcon style={{ padding: '3px' }} />
     </CustomVJSButton>
   )
 }
 
-function downloadVideoScreenshot (): void {
+function downloadVideoScreenshot(): void {
   const video = document.querySelector('video.vjs-tech')
   const streamInfo = getStreamInfo()
 
-  if (streamInfo === null) { return }
+  if (streamInfo === null) {
+    return
+  }
 
   if (video === null || !(video instanceof HTMLVideoElement)) {
     return

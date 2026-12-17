@@ -23,7 +23,7 @@ const compressorFields: CompressorField[] = [
     min: -100,
     max: 0,
     step: 1,
-    formatValue: (value) => `${value} dB`
+    formatValue: value => `${value} dB`,
   },
   {
     key: 'knee',
@@ -32,7 +32,7 @@ const compressorFields: CompressorField[] = [
     min: 0,
     max: 40,
     step: 1,
-    formatValue: (value) => `${value} dB`
+    formatValue: value => `${value} dB`,
   },
   {
     key: 'ratio',
@@ -41,7 +41,7 @@ const compressorFields: CompressorField[] = [
     min: 1,
     max: 20,
     step: 1,
-    formatValue: (value) => `${value}:1`
+    formatValue: value => `${value}:1`,
   },
   {
     key: 'attack',
@@ -50,7 +50,7 @@ const compressorFields: CompressorField[] = [
     min: 0,
     max: 1000,
     step: 1,
-    formatValue: (value) => `${value} ms`
+    formatValue: value => `${value} ms`,
   },
   {
     key: 'release',
@@ -59,16 +59,16 @@ const compressorFields: CompressorField[] = [
     min: 0,
     max: 1000,
     step: 1,
-    formatValue: (value) => `${value} ms`
-  }
+    formatValue: value => `${value} ms`,
+  },
 ]
 
-function getSliderFillStyle (value: number, min: number, max: number) {
+function getSliderFillStyle(value: number, min: number, max: number) {
   const ratio = ((value - min) / (max - min)) * 100
 
   return {
     background: `linear-gradient(90deg, rgba(163, 230, 53, 0.95) 0%, rgba(163, 230, 53, 0.95)
-                 ${ratio}%, rgba(255, 255, 255, 0.10) ${ratio}%, rgba(255, 255, 255, 0.10) 100%)`
+                 ${ratio}%, rgba(255, 255, 255, 0.10) ${ratio}%, rgba(255, 255, 255, 0.10) 100%)`,
   }
 }
 
@@ -77,38 +77,40 @@ type CompressorSliderProps = CompressorField & {
   onChange: (value: number) => void
 }
 
-function CompressorSlider ({
-  label, description,
-  value, min, max, step,
+function CompressorSlider({
+  label,
+  description,
+  value,
+  min,
+  max,
+  step,
   formatValue,
-  onChange
+  onChange,
 }: CompressorSliderProps) {
   return (
-    <div className='rounded-xl px-3 py-3'>
-      <div className='mb-2 flex items-start justify-between'>
-        <div className='min-w-0'>
-          <p className='text-sm font-semibold tracking-tight text-white'>{label}</p>
-          <span className='text-10/3 text-zinc-400 break-keep'>{description}</span>
+    <div className="rounded-xl px-3 py-3">
+      <div className="mb-2 flex items-start justify-between">
+        <div className="min-w-0">
+          <p className="text-sm font-semibold tracking-tight text-white">{label}</p>
+          <span className="text-10/3 break-keep text-zinc-400">{description}</span>
         </div>
-        <span className='shrink-0 min-w-13 rounded-full
-                         border border-lime-300/20 bg-lime-300/10
-                         px-2 py-1
-                         text-11 text-center font-medium text-lime-200'
-        >
+        <span className="text-11 min-w-13 shrink-0 rounded-full border border-lime-300/20 bg-lime-300/10 px-2 py-1 text-center font-medium text-lime-200">
           {formatValue(value)}
         </span>
       </div>
       <input
-        type='range'
+        type="range"
         min={min}
         max={max}
         step={step}
         value={value}
-        onChange={(event) => { onChange(Number(event.target.value)) }}
-        className='h-1.5 w-full cursor-pointer appearance-none rounded-full accent-lime-400'
+        onChange={event => {
+          onChange(Number(event.target.value))
+        }}
+        className="h-1.5 w-full cursor-pointer appearance-none rounded-full accent-lime-400"
         style={getSliderFillStyle(value, min, max)}
       />
-      <div className='mt-2 flex items-center justify-between text-[11px] font-medium tabular-nums text-zinc-500'>
+      <div className="mt-2 flex items-center justify-between text-[11px] font-medium text-zinc-500 tabular-nums">
         <span>{formatValue(min)}</span>
         <span>{formatValue(max)}</span>
       </div>
@@ -116,7 +118,7 @@ function CompressorSlider ({
   )
 }
 
-export function AudioCompressorOptions () {
+export function AudioCompressorOptions() {
   const { options, updateOption } = useOptions()
   const [isExpanded, setIsExpanded] = useState(false)
 
@@ -128,26 +130,25 @@ export function AudioCompressorOptions () {
   }
 
   return (
-    <section className='-mt-2 rounded-2xl border border-white/10 bg-white/3'>
-      <div className='flex items-center justify-between gap-3 px-4 py-3'>
-        <div className='min-w-0'>
-          <p className='text-sm font-semibold text-white'>컴프레서 설정</p>
+    <section className="-mt-2 rounded-2xl border border-white/10 bg-white/3">
+      <div className="flex items-center justify-between gap-3 px-4 py-3">
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-white">컴프레서 설정</p>
         </div>
         <button
-          type='button'
-          onClick={() => { setIsExpanded((prev) => !prev) }}
+          type="button"
+          onClick={() => {
+            setIsExpanded(prev => !prev)
+          }}
           aria-expanded={isExpanded}
-          className='shrink-0 rounded-full border border-white/10
-                    px-2.5 py-1 text-[11px] font-medium text-zinc-300 transition-colors
-                    hover:bg-white/10 hover:cursor-pointer'
+          className="shrink-0 rounded-full border border-white/10 px-2.5 py-1 text-[11px] font-medium text-zinc-300 transition-colors hover:cursor-pointer hover:bg-white/10"
         >
           {isExpanded ? '닫기' : '열기'}
         </button>
-
       </div>
       {isExpanded && (
-        <div className='grid gap-3 border-t border-white/8'>
-          {compressorFields.map((field) => (
+        <div className="grid gap-3 border-t border-white/8">
+          {compressorFields.map(field => (
             <CompressorSlider
               key={field.key}
               label={field.label}
@@ -157,7 +158,9 @@ export function AudioCompressorOptions () {
               step={field.step}
               formatValue={field.formatValue}
               value={options.compressorDetails[field.key]}
-              onChange={(value) => { updateDetail(field.key, value) }}
+              onChange={value => {
+                updateDetail(field.key, value)
+              }}
             />
           ))}
         </div>

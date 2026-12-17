@@ -5,13 +5,15 @@ import { usePortal } from '@/hooks/element'
 import styles from './RecordOverlay.module.css'
 
 const secondsToTime = (seconds: number): string => {
-  const minutes = Math.floor(seconds / 60).toString().padStart(2, '0')
+  const minutes = Math.floor(seconds / 60)
+    .toString()
+    .padStart(2, '0')
   const remainSeconds = (seconds % 60).toString().padStart(2, '0')
 
   return `${minutes}:${remainSeconds}`
 }
 
-function RecordOverlay () {
+function RecordOverlay() {
   const [sec, setSec] = useState(0)
   const intervalRef = useRef<number>(null)
 
@@ -31,7 +33,9 @@ function RecordOverlay () {
 
   useEffect(() => {
     start()
-    return () => { stop() }
+    return () => {
+      stop()
+    }
   }, [])
 
   return (
@@ -42,7 +46,7 @@ function RecordOverlay () {
   )
 }
 
-function RecordOverlayContainer ({ children }: { children: React.ReactNode }) {
+function RecordOverlayContainer({ children }: { children: React.ReactNode }) {
   const portal = usePortal({
     id: 'lime-record-overlay',
     targetSelector: '#vjs_video_7280',
@@ -52,14 +56,14 @@ function RecordOverlayContainer ({ children }: { children: React.ReactNode }) {
       zIndex: 2,
       top: '3%',
       left: '3%',
-      width: '60px'
-    }
+      width: '60px',
+    },
   })
 
   return portal && ReactDOM.createPortal(children, portal)
 }
 
-export function RecordOverlayRenderer () {
+export function RecordOverlayRenderer() {
   return (
     <RecordOverlayContainer>
       <RecordOverlay />

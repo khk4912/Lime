@@ -1,11 +1,11 @@
 import { storage } from '#imports'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { getStreamInfo } from '@/utils/steram_info'
 import { sanitizeFileName } from '@/utils/file'
 
 type RecordStatus = 'recording' | 'stopped'
 
-export function useRecord () {
+export function useRecord() {
   const [recordStatus, setRecordStatus] = useState<RecordStatus>('stopped')
 
   const recorderRef = useRef<MediaRecorder | null>(null)
@@ -14,10 +14,7 @@ export function useRecord () {
   const stoppingRef = useRef(false)
   const mountedRef = useRef(true)
 
-  // eslint effect ilnter 수정
-  const stopWithFinalizeRef = useRef<() => Promise<void>>(async () => {})
-
-  stopWithFinalizeRef.current = async () => {
+  const stopWithFinalize = useCallback(async () => {
     const recorder = recorderRef.current
     if (recorder === null || stoppingRef.current) {
       return
@@ -42,7 +39,7 @@ export function useRecord () {
     } finally {
       stoppingRef.current = false
     }
-  }
+  }, [])
 
   useEffect(() => {
     const video = videoRef.current
@@ -51,26 +48,26 @@ export function useRecord () {
     }
 
     const handleEnded = () => {
-      void stopWithFinalizeRef.current()
+      void stopWithFinalize()
     }
 
     video.addEventListener('ended', handleEnded)
     return () => {
       video.removeEventListener('ended', handleEnded)
     }
-  }, [recordStatus])
+  }, [recordStatus, stopWithFinalize])
 
-  // Unmounted
   useEffect(() => {
+    mountedRef.current = true
     return () => {
       mountedRef.current = false
-      void stopWithFinalizeRef.current()
+      void stopWithFinalize()
     }
-  }, [])
+  }, [stopWithFinalize])
 
   const toggle = () => {
     if (recordStatus === 'recording') {
-      void stopWithFinalizeRef.current()
+      void stopWithFinalize()
     } else {
       const video = getDefaultVideoElement()
       const recorder = _startRecord(recorderRef, video)
@@ -89,7 +86,7 @@ export function useRecord () {
   }
 }
 
-function _startRecord (
+function _startRecord(
   recorderRef: React.RefObject<MediaRecorder | null>,
   video: HTMLVideoElement | null
 ): MediaRecorder | null {
@@ -104,9 +101,7 @@ function _startRecord (
 
   const videoBitrates = 4000000
   const options: MediaRecorderOptions = {
-    mimeType: isSupportMP4
-      ? 'video/mp4;codecs=avc1,mp4a.40.2'
-      : 'video/webm;codecs=vp9,opus',
+    mimeType: isSupportMP4 ? 'video/mp4;codecs=avc1,mp4a.40.2' : 'video/webm;codecs=vp9,opus',
     videoBitsPerSecond: videoBitrates,
   }
 
@@ -119,7 +114,7 @@ function _startRecord (
     isMP4: isSupportMP4,
   }
 
-  recorder.ondataavailable = (event) => {
+  recorder.ondataavailable = event => {
     if (event.data.size === 0) return
     if (recorder.recordInfo === undefined) {
       return
@@ -133,8 +128,8 @@ function _startRecord (
   return recorder
 }
 
-async function _stopRecord (recorder: MediaRecorder): Promise<RecordInfo | null> {
-  await new Promise<void>((resolve) => {
+async function _stopRecord(recorder: MediaRecorder): Promise<RecordInfo | null> {
+  await new Promise<void>(resolve => {
     recorder.onstop = async () => {
       const info = recorder.recordInfo
 
@@ -146,7 +141,7 @@ async function _stopRecord (recorder: MediaRecorder): Promise<RecordInfo | null>
       info.stopDateTime = new Date().getTime()
 
       await setRecordInfo(info)
-      recorder.stream.getTracks().forEach((track) => {
+      recorder.stream.getTracks().forEach(track => {
         track.stop()
       })
       resolve()
@@ -173,8 +168,8 @@ export const getRecordInfo = async (): Promise<RecordInfo | null> => {
  * @returns Chrome 버전
  */
 const getChromeVersion = (): number | false => {
-  const raw = navigator.userAgent.match(/Chrom(e|ium)\/([0-9]+)\./)
-  return (raw != null) ? parseInt(raw[2], 10) : false
+  const version = navigator.userAgent.match(/Chrom(?:e|ium)\/([0-9]+)\./)?.[1]
+  return version !== undefined ? parseInt(version, 10) : false
 }
 
 /**
@@ -190,18 +185,19 @@ const checkMP4 = (): boolean => {
   return isSupportMP4 && isAboveChrome128
 }
 
-function getDefaultVideoElement (): HTMLVideoElement | null {
+function getDefaultVideoElement(): HTMLVideoElement | null {
   const video = document.querySelector('video.vjs-tech')
   return video instanceof HTMLVideoElement ? video : null
 }
 
-function download (recordInfo: RecordInfo): void {
+function download(recordInfo: RecordInfo): void {
   const duration = (recordInfo.stopDateTime - recordInfo.startDateTime) / 1000 - 0.1
 
   const a = document.createElement('a')
-  a.href =
-    recordInfo.resultBlobURL
-  a.download = sanitizeFileName(`${recordInfo.streamInfo.streamerName}_${duration.toFixed(2)}s.${recordInfo.isMP4 ? 'mp4' : 'webm'}`)
+  a.href = recordInfo.resultBlobURL
+  a.download = sanitizeFileName(
+    `${recordInfo.streamInfo.streamerName}_${duration.toFixed(2)}s.${recordInfo.isMP4 ? 'mp4' : 'webm'}`
+  )
   a.click()
 
   URL.revokeObjectURL(recordInfo.resultBlobURL)

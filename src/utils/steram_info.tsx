@@ -3,8 +3,8 @@ export interface StreamInfo {
   title: string
 }
 
-export function getStreamInfo (): StreamInfo {
-  if (!(window.location.pathname.endsWith('/live'))) {
+export function getStreamInfo(): StreamInfo {
+  if (!window.location.pathname.endsWith('/live')) {
     return { streamerName: 'unknown', title: 'unknown' }
   }
 
@@ -13,6 +13,6 @@ export function getStreamInfo (): StreamInfo {
 
   return {
     streamerName,
-    title
+    title,
   }
 }

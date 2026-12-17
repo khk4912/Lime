@@ -5,7 +5,7 @@ import { PlayerButtonRenderer } from '@/components/PlayerButtonRenderer'
 import { SeekerRenderer } from '@/components/SeekerRenderer'
 import { OptionProvider } from '@/providers/OptionProvider'
 
-export function RenderUIs () {
+export function RenderUIs() {
   let div = document.createElement('div')
   div.id = 'lime-buttons'
 
@@ -16,12 +16,11 @@ export function RenderUIs () {
       <AudioCompressorController />
       <PlayerButtonRenderer />
       <SeekerRenderer />
-
     </OptionProvider>,
     div
   )
 
-  window.navigation?.addEventListener('navigate', (event) => {
+  window.navigation?.addEventListener('navigate', event => {
     if (event.downloadRequest !== null) {
       return
     }
