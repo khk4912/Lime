@@ -8,6 +8,7 @@ interface HTMLVideoElement {
 
 interface MediaRecorder {
   recordInfo?: RecordInfo
+  recordingBlob?: Promise<Blob>
 }
 
 interface RecordInfo {

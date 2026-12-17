@@ -1,6 +1,8 @@
 import { storage } from '#imports'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { getStreamInfo } from '@/utils/steram_info'
+import { createRecordingStream } from '@/utils/recordingStream'
+import { remuxMP4 } from '@/utils/remux'
 import { sanitizeFileName } from '@/utils/file'
 
 type RecordStatus = 'recording' | 'stopped'
@@ -96,7 +98,6 @@ function _startRecord(
     return null
   }
 
-  const stream = video.captureStream()
   const isSupportMP4 = checkMP4()
 
   const videoBitrates = 4000000
@@ -105,52 +106,58 @@ function _startRecord(
     videoBitsPerSecond: videoBitrates,
   }
 
-  const recorder = new MediaRecorder(stream, options)
-  recorder.recordInfo = {
-    streamInfo,
-    startDateTime: new Date().getTime(),
-    stopDateTime: 0,
-    resultBlobURL: '',
-    isMP4: isSupportMP4,
-  }
-
-  recorder.ondataavailable = event => {
-    if (event.data.size === 0) return
-    if (recorder.recordInfo === undefined) {
-      return
+  const { stream, dispose } = createRecordingStream(video)
+  try {
+    const recorder = new MediaRecorder(stream, options)
+    recorder.recordInfo = {
+      streamInfo,
+      startDateTime: new Date().getTime(),
+      stopDateTime: 0,
+      resultBlobURL: '',
+      isMP4: isSupportMP4,
     }
-    recorder.recordInfo.resultBlobURL = URL.createObjectURL(event.data)
+
+    const chunks: Blob[] = []
+    recorder.ondataavailable = event => {
+      if (event.data.size > 0) chunks.push(event.data)
+    }
+    recorder.recordingBlob = new Promise<Blob>(resolve => {
+      recorder.onstop = () => {
+        dispose()
+        resolve(new Blob(chunks, { type: recorder.mimeType }))
+      }
+    })
+
+    recorder.start()
+    recorderRef.current = recorder
+
+    return recorder
+  } catch (error) {
+    dispose()
+    throw error
   }
-
-  recorderRef.current = recorder
-  recorder.start()
-
-  return recorder
 }
 
 async function _stopRecord(recorder: MediaRecorder): Promise<RecordInfo | null> {
-  await new Promise<void>(resolve => {
-    recorder.onstop = async () => {
-      const info = recorder.recordInfo
+  if (recorder.state !== 'inactive') recorder.stop()
 
-      if (info === undefined) {
-        resolve()
-        return
-      }
+  const info = recorder.recordInfo
+  const blob = await recorder.recordingBlob
+  if (!info || !blob?.size) return null
 
-      info.stopDateTime = new Date().getTime()
-
-      await setRecordInfo(info)
-      recorder.stream.getTracks().forEach(track => {
-        track.stop()
-      })
-      resolve()
+  info.stopDateTime = Date.now()
+  let result = blob
+  if (info.isMP4) {
+    try {
+      result = await remuxMP4(blob)
+    } catch (error) {
+      console.warn('MP4 remux failed, saving original recording:', error)
     }
+  }
 
-    recorder.stop()
-  })
-
-  return await getRecordInfo()
+  info.resultBlobURL = URL.createObjectURL(result)
+  await setRecordInfo(info)
+  return info
 }
 
 export const setRecordInfo = async (info: RecordInfo): Promise<void> => {
