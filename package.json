@@ -1,6 +1,6 @@
 {
   "name": "lime-ext",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "private": true,
   "description": "씨미(ci.me)에 다양한 기능을 추가합니다.",
   "type": "module",
